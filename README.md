@@ -1,17 +1,23 @@
 # Spring Boot REST API Example
 
+[![Java CI with Maven](https://github.com/hendisantika/springboot-rest-api-example/actions/workflows/maven.yml/badge.svg)](https://github.com/hendisantika/springboot-rest-api-example/actions/workflows/maven.yml)
+![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?logo=springboot)
+![Dependabot](https://img.shields.io/badge/Dependabot-enabled-025E8C?logo=dependabot)
+
 A multi-module Spring Boot REST API project demonstrating modern Java development practices.
 
 ## Technology Stack
 
-- **Java 21**
-- **Spring Boot 3.5.7**
-- **Spring Security 6.x**
+- **Java 25**
+- **Spring Boot 4.2.0**
+- **Spring Security 7.x**
 - **Spring Data JPA**
-- **Hibernate 6.x**
+- **Hibernate 7.x**
+- **Jackson 3**
 - **H2 Database** (for development/testing)
 - **Flyway** (database migrations)
-- **SpringDoc OpenAPI 2.7.0** (API documentation)
+- **SpringDoc OpenAPI 3.2.1** (API documentation)
 - **Lombok**
 - **JUnit 5** (testing)
 - **Mockito** (mocking)
@@ -59,8 +65,8 @@ Authentication module containing:
 
 ### Prerequisites
 
-- Java 21 or higher
-- Maven 3.6+
+- Java 25 (e.g. [Eclipse Temurin 25](https://adoptium.net/))
+- Maven 3.9+
 
 ### Build
 
@@ -72,6 +78,9 @@ mvn clean install
 
 ```bash
 mvn test
+
+# or a single module
+mvn -B verify --file hendisantika-api/pom.xml
 ```
 
 ### Run Application
@@ -114,7 +123,34 @@ Access H2 console at: http://localhost:8080/h2-console
 
 ## Docker Support
 
-Docker configuration is available in the project. Refer to Docker files for containerization.
+The API module ships a Dockerfile based on `eclipse-temurin:25-jre` in `hendisantika-api/docker/`:
+
+```bash
+mvn -B package --file hendisantika-api/pom.xml
+cp hendisantika-api/target/hendisantika-api-0.0.1-SNAPSHOT.jar hendisantika-api/docker/
+docker build -t hendisantika/hendisantika-api hendisantika-api/docker
+docker run -p 8080:8080 hendisantika/hendisantika-api
+```
+
+## Continuous Integration
+
+GitHub Actions (`.github/workflows/maven.yml`) runs on every push / pull request to `master`:
+
+- Builds and tests each module (`hendisantika-parent`, `hendisantika-api`, `hendisantika-auth`) in a matrix on **JDK 25 (Temurin)**
+- Caches Maven dependencies
+- Submits the Maven dependency graph to GitHub on pushes to `master`
+
+## Dependency Management
+
+Dependabot (`.github/dependabot.yml`) keeps dependencies up to date:
+
+| Ecosystem      | Scope                          | Schedule              | Grouping                                                        |
+|----------------|--------------------------------|-----------------------|-----------------------------------------------------------------|
+| Maven          | all three modules              | daily, 05:00 WIB      | `spring-boot`, `springdoc`, `maven-plugins`, `minor-and-patch` |
+| GitHub Actions | workflows                      | weekly (Monday)       | all actions in one PR                                           |
+| Docker         | `hendisantika-api/docker`      | weekly (Monday)       | -                                                               |
+
+PRs are labelled (`dependencies`, `java`, `github_actions`, `docker`) and use conventional commit prefixes (`build(deps)`, `ci(deps)`, `build(docker)`).
 
 ## Author
 
@@ -129,6 +165,11 @@ This project is open source.
 
 ## Recent Updates
 
+- Upgraded to **JDK 25** (Maven, CI and Docker image)
+- Upgraded to **Spring Boot 4.2.0** (Spring Framework 7, Spring Security 7, Hibernate 7, Jackson 3)
+- Upgraded to SpringDoc OpenAPI 3.2.1
+- Switched to `spring-boot-starter-flyway` and `spring-boot-starter-data-jpa-test` (Boot 4 modularization)
+- GitHub Actions matrix build per module & enhanced Dependabot configuration
 - Upgraded to Spring Boot 3.5.7
 - Migrated to Jakarta EE 9+ namespace
 - Updated to Spring Security 6.x
