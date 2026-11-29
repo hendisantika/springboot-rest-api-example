@@ -70,8 +70,8 @@
         </dependency>
         <!-- Database migration tool -->
         <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
 
         <!-- Project lombok - many useful annotations -->
